@@ -102,6 +102,16 @@ export default function MotoristaCard({
               <span className="text-xs font-bold text-blue-600">Doca: {motorista.doca}</span>
             )}
           </div>
+
+          {/* Placa do veículo (veiculoTracao) */}
+          {motorista.veiculoTracao && (
+            <div className="mt-0.5 flex items-center gap-1">
+              <span className="text-xs text-gray-400">🚛 Placa:</span>
+              <span className="text-xs font-bold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded">
+                {motorista.veiculoTracao}
+              </span>
+            </div>
+          )}
         </div>
 
         <span className={`px-2.5 py-1 text-xs font-semibold rounded-full shrink-0 ${cfg.badge}`}>

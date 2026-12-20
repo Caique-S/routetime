@@ -21,4 +21,7 @@ export interface Motorista {
   palets?: number | null;
   mangas?: number | null;
   updatedAt?: string | Date;
+  // Placa do veículo (veiculoTracao), cruzada do upload CSV via motoristaId
+  veiculoTracao?: string;
+  motoristaId?: string;
 }

@@ -127,6 +127,16 @@ const MotoristaCardExibicao = ({
               </span>
             )}
           </div>
+
+          {/* Placa do veículo (veiculoTracao) */}
+          {motorista.veiculoTracao && (
+            <div className="mt-0.5 flex items-center gap-1">
+              <span className="text-xs text-gray-400">🚛 Placa:</span>
+              <span className="text-xs font-bold text-gray-700 bg-gray-100 px-1.5 py-0.5 rounded">
+                {motorista.veiculoTracao}
+              </span>
+            </div>
+          )}
         </div>
 
         <span
@@ -348,6 +358,7 @@ export default function PainelPage() {
       "Retorno",
       "Chegada",
       "Doca",
+      "Placa",
       "Motorista Notificado",
       "Inicio de Descarga",
       "Término de Descarga",
@@ -410,6 +421,7 @@ export default function PainelPage() {
         m.destino || "",
         horaChegada,
         m.doca || "",
+        m.veiculoTracao ?? "",
         horaNotificado,
         horaInicio,
         horaFim,

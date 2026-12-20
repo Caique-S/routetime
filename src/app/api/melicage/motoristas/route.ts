@@ -1,8 +1,62 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDatabase } from "@/app/lib/mongodb";
 import { dbFirestore, FIRESTORE_COLLECTION } from "@/app/lib/firebaseAdmin";
+import { criarIntervaloDia } from "@/app/lib/utils/dateUtils";
 
 const TZ = "America/Sao_Paulo";
+
+// Normaliza nome para comparação (remove acentos, espaços, case-insensitive)
+function normalizarNome(nome: string | undefined | null): string {
+  if (!nome) return "";
+  return String(nome)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, "")
+    .trim();
+}
+
+// Busca o veiculoTracao (placa) e motoristaId no último upload do dia,
+// cruzando por nome do transportador + destino.
+async function buscarVeiculoTracaoDoUpload(db: any, nome: string, destino: string) {
+  try {
+    const hoje = new Date().toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+    const { start, end } = criarIntervaloDia(hoje);
+
+    const uploadsCollection = db.collection("uploads_atribuicao");
+    const lastUpload = await uploadsCollection
+      .find({ uploadDate: { $gte: start, $lte: end } })
+      .sort({ uploadDate: -1 })
+      .limit(1)
+      .toArray();
+
+    if (lastUpload.length === 0) return { veiculoTracao: undefined, motoristaId: undefined };
+
+    const uploadData: any[] = lastUpload[0].data ?? [];
+    const nomeNorm = normalizarNome(nome);
+    const destinoNorm = String(destino ?? "").trim().toUpperCase();
+
+    const registro = uploadData.find((item: any) => {
+      const nomeCSV = item["Nome do transportador 1"];
+      if (!nomeCSV) return false;
+      if (normalizarNome(nomeCSV) !== nomeNorm) return false;
+      const destinoCSV = String(item["Destino"] ?? "").trim().toUpperCase();
+      return destinoCSV === destinoNorm;
+    });
+
+    if (!registro) return { veiculoTracao: undefined, motoristaId: undefined };
+
+    const veiculoTracao = String(registro["Veículo de tração"] ?? "").trim() || undefined;
+    const facility = String(registro["Facility"] ?? "").trim();
+    const travelId = String(registro["Travel ID"] ?? "").trim();
+    const motoristaId = `${destinoNorm}_${facility}_${nomeNorm}_${travelId}`;
+
+    return { veiculoTracao, motoristaId };
+  } catch (err) {
+    console.warn("[motoristas/route] Falha ao buscar veiculoTracao do upload:", err);
+    return { veiculoTracao: undefined, motoristaId: undefined };
+  }
+}
 
 export async function GET(request: NextRequest) {
   console.log("[API] GET /motoristas");
@@ -110,8 +164,18 @@ export async function POST(request: NextRequest) {
       gaiolas:                    null,
       palets:                     null,
       mangas:                     null,
+      veiculoTracao:              undefined,
+      motoristaId:                undefined,
     };
 
+    // Cruza com o último upload do dia para buscar a placa do veículo (veiculoTracao)
+    const { veiculoTracao, motoristaId } = await buscarVeiculoTracaoDoUpload(
+      db,
+      motoristaBase.nome,
+      motoristaBase.destino,
+    );
+    if (veiculoTracao) motoristaBase.veiculoTracao = veiculoTracao;
+    if (motoristaId) motoristaBase.motoristaId = motoristaId;
 
     const result = await db
       .collection("melicages_motoristas")
@@ -140,6 +204,8 @@ export async function POST(request: NextRequest) {
       gaiolas:                  null,
       palets:                   null,
       mangas:                   null,
+      veiculoTracao:            motoristaBase.veiculoTracao ?? null,
+      motoristaId:              motoristaBase.motoristaId ?? null,
     };
 
     await dbFirestore
