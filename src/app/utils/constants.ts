@@ -8,5 +8,7 @@ export const DESTINOS = [
   { label: 'Seabra', value: 'EBA21' },
   { label: 'Juazeiro', value: 'EBA6' },
   { label: 'Valença', value: 'EBA29' },
+  { label: 'Capim Grosso', value: 'EBA37' },
+  { label: 'Olindina', value: 'EBA36' },
+  { label: 'Barra', value: 'EBA40' },
 ];
-

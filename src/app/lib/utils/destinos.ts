@@ -8,6 +8,9 @@ export const DESTINO_NOMES: Record<string, string> = {
   EBA21: 'Seabra',
   EBA6:  'Juazeiro',
   EBA29: 'Valença',
+  EBA37: 'Capim Grosso',
+  EBA36: 'Olindina',
+  EBA40: 'Barra',
 };
 
 export function getNomeDestino(codigo: string): string {

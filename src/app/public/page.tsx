@@ -78,6 +78,9 @@ const getNomeDestino = (codigo: string): string => {
     EBA21: "Seabra",
     EBA6: "Juazeiro",
     EBA29: "Valença",
+    EBA37: "Capim Grosso",
+    EBA36: "Olindina",
+    EBA40: "Barra",
   };
   return mapeamento[codigo] || codigo;
 };
